@@ -1,9 +1,18 @@
 import { useState } from "react";
 import { NIGERIA_STATE_LGAS } from "../data/nigeria-state-lgas.js";
 
-function LocationSelectors({ idPrefix, asFormFields = false }) {
-  const [selectedState, setSelectedState] = useState("");
-  const [selectedLga, setSelectedLga] = useState("");
+function LocationSelectors({
+  idPrefix,
+  asFormFields = false,
+  initialState = "",
+  initialLga = "",
+  stateFieldName,
+  lgaFieldName,
+  stateLabel = "State or FCT *",
+  lgaLabel = "Local Government Area *",
+}) {
+  const [selectedState, setSelectedState] = useState(initialState);
+  const [selectedLga, setSelectedLga] = useState(initialLga);
   const stateId = `${idPrefix}-state`;
   const lgaId = `${idPrefix}-lga`;
   const states = Object.keys(NIGERIA_STATE_LGAS);
@@ -12,8 +21,8 @@ function LocationSelectors({ idPrefix, asFormFields = false }) {
         first.localeCompare(second)
       )
     : [];
-  const stateName = asFormFields ? "state" : `${idPrefix}State`;
-  const lgaName = asFormFields ? "lga" : `${idPrefix}Lga`;
+  const stateName = stateFieldName || (asFormFields ? "state" : `${idPrefix}State`);
+  const lgaName = lgaFieldName || (asFormFields ? "lga" : `${idPrefix}Lga`);
 
   function handleStateChange(event) {
     setSelectedState(event.target.value);
@@ -80,11 +89,11 @@ function LocationSelectors({ idPrefix, asFormFields = false }) {
   return (
     <>
       <div className="form-group">
-        <label htmlFor={stateId}>State or FCT *</label>
+        <label htmlFor={stateId}>{stateLabel}</label>
         {stateSelect}
       </div>
       <div className="form-group">
-        <label htmlFor={lgaId}>Local Government Area *</label>
+        <label htmlFor={lgaId}>{lgaLabel}</label>
         {lgaSelect}
       </div>
     </>

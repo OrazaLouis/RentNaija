@@ -1,3 +1,5 @@
+import { saveArtisanProfile } from "./data/artisan-profiles.js";
+
 function showFormMessage(form, message, isError = false) {
   const output = form.querySelector(
     "#message, #loginMessage, #propertyMessage"
@@ -36,7 +38,7 @@ document.addEventListener("click", (event) => {
   button.setAttribute("aria-pressed", String(isVisible));
 });
 
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) {
     return;
@@ -58,6 +60,46 @@ document.addEventListener("submit", (event) => {
       return;
     }
 
+    const accountType = form.elements.namedItem("role");
+    if (accountType instanceof HTMLSelectElement && accountType.value === "artisan") {
+      const formData = new FormData(form);
+      const photo = formData.get("artisan_photo");
+      const submitButton = form.querySelector('button[type="submit"]');
+      if (submitButton instanceof HTMLButtonElement) {
+        submitButton.disabled = true;
+      }
+
+      try {
+        await saveArtisanProfile(
+          {
+            name: String(formData.get("fullname") || "").trim(),
+            trade: String(formData.get("artisan_type") || ""),
+            phone: String(formData.get("phone") || "").trim(),
+            state: String(formData.get("residence_state") || ""),
+            lga: String(formData.get("residence_lga") || ""),
+            town: String(formData.get("town") || "").trim(),
+            description: String(formData.get("artisan_about") || "").trim(),
+          },
+          photo instanceof File && photo.size > 0 ? photo : null
+        );
+        showFormMessage(
+          form,
+          "Your artisan profile is saved in this browser. It will appear under Browse by Trade."
+        );
+      } catch (error) {
+        showFormMessage(
+          form,
+          error instanceof Error ? error.message : "Your artisan profile could not be saved.",
+          true
+        );
+      } finally {
+        if (submitButton instanceof HTMLButtonElement) {
+          submitButton.disabled = false;
+        }
+      }
+      return;
+    }
+
     showFormMessage(
       form,
       "Account creation is not connected to a server yet."
@@ -71,17 +113,4 @@ document.addEventListener("submit", (event) => {
     return;
   }
 
-  if (form.id === "postPropertyForm") {
-    event.preventDefault();
-    const inspectionMethod = new FormData(form).get("inspection_method");
-    const methodLabel = inspectionMethod === "physical"
-      ? "physical"
-      : inspectionMethod === "virtual"
-        ? "virtual"
-        : "selected";
-    showFormMessage(
-      form,
-      `Your ${methodLabel} inspection request was not sent. Property posting is not connected to a server yet.`
-    );
-  }
 });

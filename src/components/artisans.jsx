@@ -1,80 +1,38 @@
-import AboutDropdown from "./about-dropdown.jsx";
-import HowItWorksDropdown from "./how-it-works-dropdown.jsx";
-import LocationSelectors from "./location-selectors.jsx";
-
-const artisanServices = [
-  {
-    name: "Plumbers",
-    description: "Repairs, pipework, bathroom fittings, and water system installations.",
-  },
-  {
-    name: "Electricians",
-    description: "Electrical repairs, wiring, lighting, and power installations.",
-  },
-  {
-    name: "Mechanics",
-    description: "Vehicle maintenance, diagnostics, and mechanical repairs.",
-  },
-  {
-    name: "Laundry & Dry Cleaning",
-    description: "Laundry, ironing, and garment care for homes and businesses.",
-  },
-  {
-    name: "Builders & Masons",
-    description: "Construction, blockwork, renovations, and general building work.",
-  },
-  {
-    name: "Architects",
-    description: "Building plans, design advice, and project planning.",
-  },
-  {
-    name: "Tilers",
-    description: "Floor and wall tiling for kitchens, bathrooms, and living spaces.",
-  },
-  {
-    name: "POP & Ceiling Workers",
-    description: "POP ceilings, screeding, partitioning, and decorative finishes.",
-  },
-  {
-    name: "Carpenters",
-    description: "Furniture, cabinetry, doors, fittings, and woodwork repairs.",
-  },
-  {
-    name: "Painters",
-    description: "Interior and exterior painting, preparation, and finishing.",
-  },
-  {
-    name: "Welders & Metal Workers",
-    description: "Metal gates, security doors, frames, and fabrication.",
-  },
-  {
-    name: "AC & Refrigeration Technicians",
-    description: "Air conditioning and refrigeration installation and servicing.",
-  },
-];
+import { useEffect, useState } from "react";
+import SiteNavigation from "./site-navigation.jsx";
+import { ARTISAN_SERVICES } from "../data/artisan-services.js";
+import { getArtisanProfiles } from "../data/artisan-profiles.js";
 
 function Artisans() {
+  const [profiles, setProfiles] = useState([]);
+  const [profilesError, setProfilesError] = useState("");
+
+  useEffect(() => {
+    function loadProfiles() {
+      try {
+        setProfiles(getArtisanProfiles());
+        setProfilesError("");
+      } catch (error) {
+        setProfilesError(
+          error instanceof Error
+            ? error.message
+            : "Saved artisan profiles could not be loaded."
+        );
+      }
+    }
+
+    loadProfiles();
+    window.addEventListener("storage", loadProfiles);
+    window.addEventListener("artisan-profiles-updated", loadProfiles);
+    return () => {
+      window.removeEventListener("storage", loadProfiles);
+      window.removeEventListener("artisan-profiles-updated", loadProfiles);
+    };
+  }, []);
+
   return (
     <>
-      <nav className="navbar" id="home">
-        <div className="nav-container">
-          <a href="./index.html#home" className="logo">
-            Rent<span>Naija</span>
-          </a>
-
-          <ul className="nav-links">
-            <li><a href="./index.html#home">Home</a></li>
-            <li><AboutDropdown /></li>
-            <li><a href="./post-house.html">Post a House</a></li>
-            <li><a href="./artisans.html">Artisans</a></li>
-            <li><HowItWorksDropdown /></li>
-            <li><a href="#contact">Contact</a></li>
-            <li><a href="./create-account.html">Create Account</a></li>
-            <li><a href="./login.html">Login</a></li>
-            <li><LocationSelectors idPrefix="search" /></li>
-          </ul>
-        </div>
-      </nav>
+      <SiteNavigation />
 
       <header className="artisan-hero">
         <div className="artisan-hero-content">
@@ -85,7 +43,7 @@ function Artisans() {
             everyday projects across Nigeria.
           </p>
           <a className="artisan-primary-link" href="#artisan-services">
-            Browse services
+            Browse by trade
           </a>
         </div>
       </header>
@@ -93,27 +51,67 @@ function Artisans() {
       <main>
         <section className="artisan-services" id="artisan-services" aria-labelledby="artisan-services-heading">
           <div className="artisan-section-heading">
-            <p className="artisan-eyebrow">Services directory</p>
+            <p className="artisan-eyebrow">Artisan directory</p>
             <h2 id="artisan-services-heading">Browse by trade</h2>
             <p>
-              From plumbing and electrical work to laundry and carpentry, find the
-              kind of professional your project needs.
+              Find registered professionals and their contact details by trade.
             </p>
           </div>
 
-          <div className="artisan-service-grid">
-            {artisanServices.map((service) => (
-              <article className="artisan-service-card" key={service.name}>
-                <h3>{service.name}</h3>
-                <p>{service.description}</p>
-              </article>
-            ))}
-          </div>
+          {profilesError ? (
+            <p className="artisan-directory-notice" role="alert">{profilesError}</p>
+          ) : profiles.length === 0 ? (
+            <div className="artisan-directory-notice">
+              No artisans have registered yet. Register to be the first professional
+              listed here.
+            </div>
+          ) : (
+            <div className="artisan-trade-list">
+              {ARTISAN_SERVICES.map((service) => {
+                const tradeProfiles = profiles.filter(
+                  (profile) => profile.trade === service.name
+                );
 
-          <p className="artisan-directory-notice" role="note">
-            Artisan profiles, service requests, and bookings are not connected to a
-            server yet. This page introduces the trades RentNaija plans to support.
-          </p>
+                if (tradeProfiles.length === 0) {
+                  return null;
+                }
+
+                return (
+                  <section className="artisan-trade-section" key={service.name}>
+                    <h3>{service.name}</h3>
+                    <div className="artisan-service-grid">
+                      {tradeProfiles.map((profile) => {
+                        const location = [profile.town, profile.lga, profile.state]
+                          .filter(Boolean)
+                          .join(", ");
+
+                        return (
+                          <article className="artisan-service-card artisan-profile-card" key={profile.id}>
+                            {profile.photo && (
+                              <img
+                                className="artisan-profile-photo"
+                                src={profile.photo}
+                                alt={`${profile.name}'s profile`}
+                                loading="lazy"
+                              />
+                            )}
+                            <h4>{profile.name}</h4>
+                            {profile.description && <p>{profile.description}</p>}
+                            {location && <p>{location}</p>}
+                            {profile.phone && (
+                              <p>
+                                <a href={`tel:${profile.phone}`}>{profile.phone}</a>
+                              </p>
+                            )}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <section className="artisan-join">
@@ -121,8 +119,8 @@ function Artisans() {
             <p className="artisan-eyebrow">Are you a skilled professional?</p>
             <h2>Join the RentNaija artisan community</h2>
             <p>
-              Create an account and choose Artisan / Service Provider as your account
-              type.
+              Create an Artisan / Service Provider account and add your trade and
+              professional details to the directory.
             </p>
           </div>
           <a className="artisan-primary-link" href="./create-account.html?role=artisan">

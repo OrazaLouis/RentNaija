@@ -16,6 +16,7 @@ function Footer() {
             <ul>
               <li><a href="./index.html#home">Home</a></li>
               <li><a href="./post-house.html">Post a House</a></li>
+              <li><a href="./lister-dashboard.html">Listings</a></li>
               <li><a href="./artisans.html">Artisan Services</a></li>
               <li><a href="#contact">Contact Us</a></li>
               <li><a href="./create-account.html">Create Account</a></li>
@@ -25,8 +26,8 @@ function Footer() {
 
           <section className="footer-contact" id="contact">
             <h3>Contact Us</h3>
-            <p>Facebook: <a href="#" target="_blank" rel="noopener noreferrer">Visit Our Page</a></p>
-            <p>LinkedIn: <a href="#">Connect With Us</a></p>
+            <p>Facebook: Page coming soon</p>
+            <p>LinkedIn: Page coming soon</p>
             <p>
               Email: <a href="mailto:info@rentnaija.com">info@rentnaija.com</a>
             </p>

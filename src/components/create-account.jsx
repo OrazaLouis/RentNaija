@@ -1,30 +1,17 @@
-import AboutDropdown from "./about-dropdown.jsx";
-import HowItWorksDropdown from "./how-it-works-dropdown.jsx";
+import { useState } from "react";
 import LocationSelectors from "./location-selectors.jsx";
+import SiteNavigation from "./site-navigation.jsx";
 import createAccountPhoto from "../assets/image.jsx/create1.jpg";
+import { ARTISAN_SERVICES } from "../data/artisan-services.js";
 
 function CreateAccount() {
+  const [accountType, setAccountType] = useState(() =>
+    new URLSearchParams(window.location.search).get("role") === "artisan" ? "artisan" : ""
+  );
+
   return (
     <>
-      <nav className="navbar" id="home">
-          <div className="nav-container">
-            <a href="./index.html#home" className="logo">
-              Rent<span>Naija</span>
-            </a>
-
-            <ul className="nav-links">
-              <li><a href="./index.html#home">Home</a></li>
-              <li><AboutDropdown /></li>
-              <li><a href="./post-house.html">Post a House</a></li>
-              <li><a href="./artisans.html">Artisans</a></li>
-              <li><HowItWorksDropdown /></li>
-              <li><a href="#contact">Contact</a></li>
-              <li><a href="./create-account.html">Create Account</a></li>
-              <li><a href="./login.html">Login</a></li>
-              <li><LocationSelectors idPrefix="search" /></li>
-            </ul>
-          </div>
-      </nav>
+      <SiteNavigation />
 
       <div className="back-home">
         <a href="./index.html">← Back to Home</a>
@@ -63,12 +50,55 @@ function CreateAccount() {
                 <input type="tel" id="phone" name="phone" placeholder="e.g. 08012345678" autoComplete="tel" required />
               </div>
 
+              <LocationSelectors
+                idPrefix="origin"
+                asFormFields
+                stateFieldName="origin_state"
+                lgaFieldName="origin_lga"
+                stateLabel="State of Origin *"
+                lgaLabel="Local Government of Origin *"
+              />
+
+              <LocationSelectors
+                idPrefix="residence"
+                asFormFields
+                stateFieldName="residence_state"
+                lgaFieldName="residence_lga"
+                stateLabel="State of Residence *"
+                lgaLabel="LGA of Residence *"
+              />
+
+              <div className="form-group">
+                <label htmlFor="town">Town or Community of Residence *</label>
+                <input
+                  type="text"
+                  id="town"
+                  name="town"
+                  placeholder="Enter town or community"
+                  autoComplete="address-level2"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="address">Street Address of Residence *</label>
+                <input
+                  type="text"
+                  id="address"
+                  name="address"
+                  placeholder="Enter street or area"
+                  autoComplete="street-address"
+                  required
+                />
+              </div>
+
               <div className="form-group">
                 <label htmlFor="role">Account Type *</label>
                 <select
                   id="role"
                   name="role"
-                  defaultValue={new URLSearchParams(window.location.search).get("role") === "artisan" ? "artisan" : ""}
+                  value={accountType}
+                  onChange={(event) => setAccountType(event.target.value)}
                   required
                 >
                   <option value="">Select account type</option>
@@ -78,6 +108,47 @@ function CreateAccount() {
                   <option value="artisan">Artisan / Service Provider</option>
                 </select>
               </div>
+
+              {accountType === "artisan" && (
+                <section className="artisan-account-fields" aria-labelledby="artisan-account-heading">
+                  <h2 id="artisan-account-heading">Artisan Profile</h2>
+                  <p>Add a profile photo and select the service you provide.</p>
+                  <div className="artisan-account-grid">
+                    <div className="form-group">
+                      <label htmlFor="artisan-photo">Profile Photo</label>
+                      <input
+                        type="file"
+                        id="artisan-photo"
+                        name="artisan_photo"
+                        accept="image/*"
+                      />
+                      <small>Optional. Choose a clear photo of yourself.</small>
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="artisan-type">Kind of Artisan *</label>
+                      <select id="artisan-type" name="artisan_type" defaultValue="" required>
+                        <option value="">Select your trade</option>
+                        {ARTISAN_SERVICES.map((service) => (
+                          <option key={service.name} value={service.name}>
+                            {service.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group artisan-about-group">
+                      <label htmlFor="artisan-about">About your service</label>
+                      <textarea
+                        id="artisan-about"
+                        name="artisan_about"
+                        rows="4"
+                        maxLength="500"
+                        placeholder="Describe your experience and the services you offer"
+                      />
+                    </div>
+                  </div>
+                </section>
+              )}
 
               <div className="form-group">
                 <label htmlFor="password">Password *</label>
@@ -104,7 +175,11 @@ function CreateAccount() {
                 <label>
                   <input type="checkbox" id="terms" name="terms" required />
                   <span>
-                    I agree to the <a href="terms.html">Terms and Conditions</a> and <a href="privacy.html">Privacy Policy</a>.
+                    I agree to RentNaija&apos;s Terms and Conditions and Privacy Policy.
+                    <small>
+                      Contact <a href="mailto:info@rentnaija.com">RentNaija</a> for
+                      copies of these documents.
+                    </small>
                   </span>
                 </label>
               </div>
